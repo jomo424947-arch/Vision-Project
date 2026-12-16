@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Assignment | Arabic-Indic Handwritten Number Recognition</title>
+<style>
+  :root {
+    --navy: #17324d;
+    --blue: #2d6288;
+    --pale: #edf3f7;
+    --ink: #263746;
+    --muted: #667786;
+    --line: #d9e2e9;
+    --white: #ffffff;
+    --paper: #f5f7f9;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .page {
+    width: min(100% - 36px, 920px);
+    margin: 34px auto;
+    padding: 0 0 30px;
+  }
+
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 38px 42px 34px;
+    border-radius: 8px;
+    border-bottom: 5px solid var(--blue);
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: #c6d8e6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    max-width: 760px;
+    margin: 0 0 13px;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.2;
+    letter-spacing: -.35px;
+  }
+
+  header p {
+    max-width: 740px;
+    margin: 0;
+    color: #e3ebf1;
+    font-size: 15px;
+  }
+
+  .digits {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 5px;
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    direction: ltr;
+    font-size: 24px;
+    letter-spacing: 7px;
+  }
+
+  section, .notice {
+    margin-top: 18px;
+    padding: 25px 30px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+
+  h2 {
+    margin: 0 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    color: var(--navy);
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  h3 {
+    margin: 17px 0 7px;
+    color: var(--blue);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  p { margin: 8px 0; }
+
+  ul, ol {
+    margin: 9px 0;
+    padding-left: 23px;
+  }
+
+  li { margin: 6px 0; padding-left: 2px; }
+
+  li::marker { color: var(--blue); }
+
+  .goal {
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--pale);
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .phase {
+    margin-top: 23px;
+    padding: 0 0 3px 18px;
+    border-left: 3px solid #9bb6ca;
+  }
+
+  .phase + .phase {
+    margin-top: 26px;
+    padding-top: 19px;
+    border-top: 1px solid var(--line);
+  }
+
+  .phase h3 { margin-top: 0; color: var(--navy); font-size: 18px; }
+
+  .deliverable {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-left: 3px solid var(--blue);
+    background: #f2f6f9;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .deliverable strong { color: var(--navy); }
+
+  .notice {
+    background: #f1f6fa;
+    border-color: #cfdae3;
+  }
+
+  .notice h2 {
+    color: var(--navy);
+    border-bottom-color: #cfdae3;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .mini {
+    padding: 15px 17px;
+    background: #fbfcfd;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .mini h3 { margin: 0 0 7px; color: var(--navy); }
+
+  table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--pale);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  tbody tr:nth-child(even) { background: #fafcfd; }
+
+  code {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #eef2f5;
+    color: #243d52;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: .92em;
+  }
+
+  footer {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 650px) {
+    .page { width: min(100% - 22px, 920px); margin: 14px auto; }
+    header { padding: 27px 22px 25px; }
+    section, .notice { padding: 20px 18px; }
+    .grid { grid-template-columns: 1fr; }
+    h2 { font-size: 18px; }
+    th, td { padding: 8px; font-size: 13px; }
+    .digits { font-size: 21px; letter-spacing: 5px; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 15mm 14mm; }
+    body { background: #fff; font-size: 11pt; }
+    .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+    header, section, .notice { break-inside: avoid; box-shadow: none; }
+    header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .tag, th, .deliverable, .notice, .mini {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .phase { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">Computer Vision Project Assignment</div>
+    <h1>Arabic-Indic Handwritten Number Recognition</h1>
+    <p>Build an application that recognizes handwritten Arabic-Indic digits from an image or a camera, combines the digits into a complete number, and compares two deep-learning models.</p>
+    <div class="digits" aria-label="Arabic-Indic digits">٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩</div>
+  </header>
+
+  <section>
+    <span class="tag">PROJECT OVERVIEW</span>
+    <h2>1. Main Goal</h2>
+    <p class="goal">Your task is to build a complete system that can read handwritten Arabic-Indic numbers, such as phone numbers, student IDs, or other multi-digit values.</p>
+    <p>The system should:</p>
+    <ul>
+      <li>Accept an image containing a handwritten number.</li>
+      <li>Prepare the image so that the digits are easier to detect.</li>
+      <li>Separate the number into individual digits.</li>
+      <li>Recognize each digit using a deep-learning model.</li>
+      <li>Combine the recognized digits in the correct order and display the final number.</li>
+    </ul>
+    <p>You will build and compare two models:</p>
+    <ul>
+      <li><strong>Custom CNN:</strong> a Convolutional Neural Network that you design and train from scratch.</li>
+      <li><strong>Transfer Learning model:</strong> a pre-trained CNN that you adapt to recognize Arabic-Indic digits.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Project Tasks</h2>
+
+    <div class="phase">
+      <span class="tag">PHASE 1</span>
+      <h3>Collect and Prepare Your Dataset</h3>
+      <p>In this phase, you will start with an existing dataset of handwritten Arabic-Indic digits, then expand it by collecting a small number of additional handwritten samples yourselves. Do not use only standard English-digit MNIST data, because this project focuses on Arabic-Indic handwriting.</p>
+      <ol>
+        <li><strong>Choose an existing dataset:</strong> Find and use a suitable dataset that contains handwritten Arabic-Indic digits (٠–٩). Check that the dataset labels and format are clear, and mention its source in your project.</li>
+        <li><strong>Collect additional samples:</strong> Ask a few students or volunteers to handwrite some Arabic-Indic digits (٠–٩) and add the collected images to the existing dataset. The goal is to include a small variety of real handwriting styles, not to build the entire dataset from scratch.</li>
+        <li><strong>Digitize and label your samples:</strong> Scan the papers or take clear photos. Crop the handwritten digits and assign each image its correct class label (0–9). Avoid shadows, blur, and tilted images as much as possible.</li>
+        <li><strong>Combine the data:</strong> Organize the original dataset and your additional samples in a consistent folder structure and format. Keep the class-to-digit mapping clear.</li>
+        <li><strong>Preprocess the images:</strong> Use Python and OpenCV (<code>cv2</code>) to:
+          <ul>
+            <li>Convert images to grayscale.</li>
+            <li>Apply thresholding when needed to separate the writing from the background.</li>
+            <li>Reduce noise and unwanted marks.</li>
+            <li>Resize and normalize digit images to a consistent format.</li>
+          </ul>
+        </li>
+        <li><strong>Split the dataset:</strong> Divide the combined data into training, validation, and testing sets. Keep the test set separate for the final evaluation.</li>
+      </ol>
+      <div class="deliverable"><strong>Phase 1 deliverable:</strong> The selected dataset with its source, your additional handwritten samples, preprocessing code, and a short description of how the data was combined and divided.</div>
+    </div>
+
+    <div class="phase">
+      <span class="tag">PHASE 2</span>
+      <h3>Build the Custom CNN and the Recognition Pipeline</h3>
+      <p>First, build a system that can detect and recognize each digit separately.</p>
+      <ol>
+        <li><strong>Detect digit regions:</strong> Use OpenCV to find the digit shapes in the image. You can use <code>cv2.findContours()</code> to detect their boundaries and obtain bounding boxes: <code>(x, y, w, h)</code>.</li>
+        <li><strong>Sort the detected digits:</strong> Arrange the digit boxes in the correct reading order. For ordinary multi-digit numbers, digits are usually read from left to right. Check your writing-sheet layout and keep the order consistent.</li>
+        <li><strong>Crop each digit:</strong> Use the bounding boxes to cut out individual digit images.</li>
+        <li><strong>Prepare each crop:</strong> Add padding, center the digit, and resize it to the input size required by your CNN. Apply the same preprocessing used for the training data.</li>
+        <li><strong>Build a Custom CNN:</strong> Use PyTorch or TensorFlow to design a CNN from scratch. The model must classify each input image into one of 10 classes (0–9).</li>
+        <li><strong>Train and evaluate:</strong> Train the model using your dataset. Track its training and validation accuracy and loss.</li>
+        <li><strong>Connect the parts:</strong> Send each cropped digit to the trained model, collect the predictions in the correct order, and combine them into one complete number.</li>
+      </ol>
+      <div class="deliverable"><strong>Phase 2 deliverable:</strong> A working Custom CNN, OpenCV segmentation code, and a pipeline that predicts a complete handwritten number from an image.</div>
+    </div>
+
+    <div class="phase">
+      <span class="tag">PHASE 3</span>
+      <h3>Apply Transfer Learning and Compare the Models</h3>
+      <p>In this phase, you will use a pre-trained model and compare its results with your Custom CNN.</p>
+      <ol>
+        <li><strong>Choose a pre-trained model:</strong> Select a suitable model, such as MobileNetV2 or ResNet18.</li>
+        <li><strong>Adapt the classifier:</strong> Change the final classification layer so that the model predicts 10 classes instead of its original classes.</li>
+        <li><strong>Prepare the input correctly:</strong> Follow the input size and normalization requirements of the selected pre-trained model.</li>
+        <li><strong>Fine-tune the model:</strong> Train the new classification layer and, if appropriate, some of the pre-trained layers using your Arabic-Indic digit dataset.</li>
+        <li><strong>Reuse the same pipeline:</strong> Replace the Custom CNN with the Transfer Learning model while keeping the same image-processing and segmentation steps. This makes the comparison fair.</li>
+        <li><strong>Evaluate both models:</strong> Test them on the same unseen test data and compare their results.</li>
+      </ol>
+      <h3>What should you compare?</h3>
+      <table>
+        <thead><tr><th>Metric</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Accuracy</td><td>How many digits or complete numbers are recognized correctly?</td></tr>
+          <tr><td>Loss</td><td>How does the model's prediction error change during training?</td></tr>
+          <tr><td>Training time</td><td>How long does each model take to train?</td></tr>
+          <tr><td>Model size</td><td>How large is the saved model file?</td></tr>
+          <tr><td>Inference time</td><td>How long does the model take to recognize a digit or a complete number?</td></tr>
+          <tr><td>Real-image performance</td><td>How well does it handle different handwriting styles, noise, and slightly tilted images?</td></tr>
+        </tbody>
+      </table>
+      <div class="deliverable"><strong>Phase 3 deliverable:</strong> A comparison report containing the evaluation results, tables or charts, and a short explanation of which model performed better and why.</div>
+    </div>
+
+    <div class="phase">
+      <span class="tag">PHASE 4</span>
+      <h3>Build a Usable Application</h3>
+      <p>Turn your recognition pipeline into an application that someone else can use. Choose <strong>one</strong> of the following options:</p>
+      <div class="grid">
+        <div class="mini">
+          <h3>Option A: Web Application</h3>
+          <p>Use Streamlit or Gradio to create a simple interface where the user can:</p>
+          <ul>
+            <li>Upload an image of a handwritten number.</li>
+            <li>View the processed image and detected digit crops.</li>
+            <li>See the recognized digits and final number.</li>
+            <li>Choose which model to use, if both models are integrated.</li>
+          </ul>
+        </div>
+        <div class="mini">
+          <h3>Option B: Live Camera Recognition</h3>
+          <p>Use OpenCV (<code>cv2.VideoCapture()</code>) to read frames from a webcam or connected phone camera. The application should:</p>
+          <ul>
+            <li>Capture a handwritten number in front of the camera.</li>
+            <li>Process the captured image or video frame.</li>
+            <li>Detect and recognize the digits.</li>
+            <li>Display the final predicted number.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="deliverable"><strong>Phase 4 deliverable:</strong> A working application demonstrating the complete recognition process.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Final Submission</h2>
+    <p>Submit the following items as one organized project:</p>
+    <ol>
+      <li><strong>Source code:</strong> All preprocessing, segmentation, training, evaluation, and application code.</li>
+      <li><strong>Dataset:</strong> Your collected and labeled data, or a clear explanation of where it is stored and how it can be accessed.</li>
+      <li><strong>Trained models:</strong> Saved Custom CNN and Transfer Learning model files.</li>
+      <li><strong>Comparison report:</strong> Results for both models, including the metrics listed in Phase 3.</li>
+      <li><strong>Application:</strong> A working demo of your selected deployment option.</li>
+      <li><strong>README file:</strong> Explain the project, required libraries, installation steps, how to run the application, and how to reproduce the experiments.</li>
+      <li><strong>Demo:</strong> Prepare a short demonstration using handwritten numbers that were not included in the training data.</li>
+    </ol>
+  </section>
+
+  <div class="notice">
+    <h2>Important Notes</h2>
+    <ul>
+      <li>The main target is handwritten Arabic-Indic digits: <strong>٠ ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩</strong>.</li>
+      <li>The system must recognize a complete multi-digit number, not only isolated digit images.</li>
+      <li>Both models must be tested using the same test data and the same recognition pipeline.</li>
+      <li>Do not report only training accuracy. Use unseen test samples to measure real performance.</li>
+      <li>Keep your code organized and make sure another person can run your project using the README instructions.</li>
+      <li>If you use an external dataset or pre-trained model, mention its source.</li>
+    </ul>
+  </div>
+
+  <footer>End of Project Assignment</footer>
+</main>
+</body>
+</html>
