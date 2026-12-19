@@ -1,37 +1,58 @@
-# Model comparison: Custom CNN vs ResNet18 (transfer learning)
+# Model Comparison Report: Custom CNN vs ResNet18
 
-- **Data:** MADBase (Arabic handwritten digits) + 330 own handwritten samples (3 writers). Train 54,199 | Val 6,030 | Unseen test 10,099 (9,999 MADBase + 100 own handwriting).
-- **Hardware:** NVIDIA GeForce RTX 3050 6GB Laptop GPU. Both models use the same splits, augmentation, test data and OpenCV pipeline.
+- **Dataset:** MADBase (`59,999` train / `9,999` test) + `330` own handwritten digits (`54,999` training samples after `×5` custom oversampling, `6,030` validation, `10,099` unseen test).
+- **Hardware:** `NVIDIA GeForce RTX 3050 6GB Laptop GPU`. Both models used the exact same splits, preprocessing, segmentation, and unseen test data.
 
-## Metrics
-| Metric | Custom CNN | ResNet18 (transfer) |
+## Model Architectures & Layer Details
+
+### 1. Custom CNN (Built from Scratch)
+- **Total layers:** `4` learnable weight layers (`3 Conv2d + 1 Linear`), plus `3 BatchNorm2d`, `3 ReLU`, `3 MaxPool2d`, `Flatten`, `Dropout(0.3)` (`15` layers total).
+- **Total parameters:** `104,650` | **Training:** `Adam (lr=1e-3)`, `CrossEntropyLoss`, `10` epochs, batch `256`.
+
+| Stage | Layers | Output Shape | Parameters |
+| --- | --- | --- | ---: |
+| Input | `28×28` grayscale, normalized to `[-1, 1]` | `1 × 28 × 28` | 0 |
+| Block 1 | `Conv2d(1→32, 3×3, pad=1)` + `BatchNorm2d(32)` + `ReLU` + `MaxPool2d(2)` | `32 × 14 × 14` | 384 |
+| Block 2 | `Conv2d(32→64, 3×3, pad=1)` + `BatchNorm2d(64)` + `ReLU` + `MaxPool2d(2)` | `64 × 7 × 7` | 18,624 |
+| Block 3 | `Conv2d(64→128, 3×3, pad=1)` + `BatchNorm2d(128)` + `ReLU` + `MaxPool2d(2)` | `128 × 3 × 3` | 74,112 |
+| Classifier | `Flatten` (`1,152`) + `Dropout(0.3)` + `Linear(1152→10)` | `10` | 11,530 |
+| **Total** | | | **104,650** |
+
+### 2. Transfer Learning — ResNet18 (Pretrained on ImageNet)
+- **Total layers:** `18` main weight layers (`17` main `Conv2d` + `1` replaced `Linear` head, plus `3` `1×1` downsample `Conv2d` skip layers → `20 Conv2d`, `20 BatchNorm2d`, `1 Linear`).
+- **Total parameters:** `11,181,642` | **Training:** ImageNet weights fine-tuned with `Adam (lr=1e-4)`, `CrossEntropyLoss`, `5` epochs, batch `256`.
+
+| Stage | Layers | Output Shape | Parameters |
+| --- | --- | --- | ---: |
+| Input | Resize `28×28×1` → `64×64×3` RGB + ImageNet normalization | `3 × 64 × 64` | 0 |
+| Stem | `Conv2d(3→64, 7×7, s=2)` + `BN` + `ReLU` + `MaxPool(3×3, s=2)` | `64 × 16 × 16` | 9,536 |
+| `layer1` | 2 Residual BasicBlocks (`64` channels) | `64 × 16 × 16` | 147,968 |
+| `layer2` | 2 Residual BasicBlocks (`128` channels, stride `2` + `1×1` skip) | `128 × 8 × 8` | 525,568 |
+| `layer3` | 2 Residual BasicBlocks (`256` channels, stride `2` + `1×1` skip) | `256 × 4 × 4` | 2,099,712 |
+| `layer4` | 2 Residual BasicBlocks (`512` channels, stride `2` + `1×1` skip) | `512 × 2 × 2` | 8,393,728 |
+| Classifier | `AdaptiveAvgPool2d(1×1)` + replaced `Linear(512→10)` | `10` | 5,130 |
+| **Total** | | | **11,181,642** |
+
+## Comparison Table
+| Metric | Custom CNN | ResNet18 (Transfer) |
 | --- | ---: | ---: |
-| Unseen test accuracy (10,099 digits) | 99.44% | 99.45% |
-| MADBase official test accuracy | 99.44% | 99.45% |
-| Own handwriting test accuracy (100) | 99.00% | 99.00% |
-| Noisy test accuracy (blur + noise + specks) | 98.78% | 98.48% |
-| Macro F1 | 99.44% | 99.45% |
-| Test loss (cross-entropy) | 0.1067 | 0.1046 |
-| Complete-number exact match (120 numbers) | 90.83% | 89.17% |
-| Training time (s) | 216 | 324 |
-| Epochs (best epoch) | 30 (23) | 12 (4) |
-| Parameters | 603,498 | 11,181,642 |
-| Model file size (MB) | 2.33 | 42.73 |
-| Inference 1 digit GPU / CPU (ms) | 2.99 / 3.42 | 4.07 / 9.67 |
-| Inference 8-digit number GPU / CPU (ms) | 2.25 / 7.16 | 3.55 / 33.36 |
-| Full pipeline per image, median (ms) | 8.3 | 10.0 |
-
-## Complete numbers under real-image conditions (30 unseen numbers each, 5-10 digits)
-| Condition | Custom CNN | ResNet18 |
-| --- | ---: | ---: |
-| clean | 90.0% | 93.3% |
-| tilted | 90.0% | 90.0% |
-| noisy | 90.0% | 86.7% |
-| heavy noise | 93.3% | 86.7% |
-
-Charts: `training_curves.png`, `confusion_matrices.png`, `model_comparison.png`.
+| Unseen Test Accuracy (10,099 digits) | 99.06% | 99.17% |
+| MADBase Test Accuracy (9,999) | 99.08% | 99.17% |
+| Our Handwriting Test Accuracy (100) | 97.00% | 99.00% |
+| Unseen Test Loss (Cross-Entropy) | 0.0310 | 0.0338 |
+| Complete Numbers: Clean (30) | 63.3% | 76.7% |
+| Complete Numbers: Tilted (30) | 66.7% | 60.0% |
+| Complete Numbers: Noisy (30) | 50.0% | 63.3% |
+| Complete Numbers: Overall (90) | 60.0% | 66.7% |
+| Training Time (s) | 23.4 | 81.4 |
+| Parameters | 104,650 | 11,181,642 |
+| Saved Model Size (MB) | 0.41 | 42.73 |
+| Inference 1 Digit on CUDA (ms) | 0.48 | 2.47 |
+| Inference 8 Digits on CUDA (ms) | 0.45 | 2.29 |
+| Inference 8 Digits on CPU (ms) | 0.97 | 11.91 |
 
 ## Conclusion
-- **Custom CNN** gave the best overall accuracy (isolated digits + complete numbers).
-- The Custom CNN is **18x smaller** and **4.7x faster on CPU**. 28x28 grayscale digits are simple shapes, so a small residual CNN trained with strong augmentation matches a large ImageNet model; transfer learning mainly helps when data is scarce.
-- Strong noise / stroke / geometry augmentation keeps both models accurate on noisy images, and the train/validation curves stay close (no overfitting).
+- On isolated unseen digits (`10,099`), both models match closely (**99.06%** vs **99.17%**).
+- On complete multi-digit numbers (`90` unseen numbers across clean, tilted, and noisy), **ResNet18** scored higher (**66.7%** vs **60.0%**), showing stronger tolerance to tilt and noise.
+- On efficiency, **Custom CNN** is **105x smaller** (`0.41 MB` vs `42.73 MB`), trains faster (`23.4 s` vs `81.4 s`), and runs **12.2x faster on CPU**.
+- **Limitation:** Simple contour segmentation does not separate touching digits.
